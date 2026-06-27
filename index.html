@@ -45,18 +45,28 @@ async function prosesDownload() {
     resultBox.style.display = "none";
 
     try {
-        // Menggunakan API publik pihak ketiga untuk mengurai video secara instan
-        const response = await fetch(`https://api.vvevvevv.workers.dev/api/download?url=${encodeURIComponent(url)}`);
+        // Pindah pakai API loader dari cobalt (lebih stabil dan tanpa iklan)
+        const response = await fetch("https://api.cobalt.tools/api/json", {
+            method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ url: url })
+        });
+        
         const data = await response.json();
 
         if (data && data.url) {
             downloadBtn.href = data.url;
             resultBox.style.display = "block";
+        } else if (data && data.text) {
+            alert('Gagal: ' + data.text);
         } else {
-            alert('Gagal mengambil video. Sensor platform terlalu ketat, coba link video lain.');
+            alert('Gagal mengambil video. Format link tidak didukung atau server sibuk.');
         }
     } catch (error) {
-        alert('Terjadi kesalahan koneksi sistem.');
+        alert('API Sedang Hang. Coba beberapa saat lagi atau ganti link lain.');
     } finally {
         btnAksi.innerText = "Ambil Video";
         btnAksi.disabled = false;
@@ -66,4 +76,3 @@ async function prosesDownload() {
 
 </body>
 </html>
-
